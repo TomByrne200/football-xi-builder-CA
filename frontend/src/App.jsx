@@ -6,8 +6,9 @@ function App(){
   const [players,setPlayers] = useState([])
   const [playerName, setPlayerName] = useState('')
   const [playerNumber, setPlayerNumber] = useState('')
-  const [position, setPosition] = useState('GK')
+  const [position, setPosition] = useState('GK') //GK is default position 
   const [error, setError] = useState('')
+  const [editPlayerId, setEditPlayerId] = useState(null)
 
   const API_URL = 'http://127.0.0.1:8000'
 
@@ -26,8 +27,17 @@ function App(){
   //Load players onto page
   useEffect(()=> {fetchPlayers()}, [])  
 
-  //add new player
-  const addPlayer = async (event) => {
+  //loads exisitng player details into the deiting form
+  const loadEdit = (player) => {
+    setEditPlayerId(player.id)
+    setPlayerName(player.player_name)
+    setPlayerNumber(String(player.player_number))
+    setPosition(player.position)
+    setError('')
+  }
+
+  //add new or update existing player
+  const savePlayer = async (event) => {
     event.preventDefault()
     
     if (!playerName.trim() || !playerNumber) {
@@ -36,24 +46,39 @@ function App(){
     }
     
     try{
-      await axios.post(`${API_URL}/players`, {
-        player_name: playerName,
+      const playerData = {
+        player_name: playerName.trim(),
         player_number: Number(playerNumber),
-        position: position
-    })
-    
-    //clear the player form
+        position: position 
+      }
+      if (editPlayerId !== null) {
+        await axios.put(`${API_URL}/players/${editPlayerId}`, playerData)
+      } else {
+        await axios.post(`${API_URL}/players`, playerData) //create new player
+      }
+      
+      //clear the player form
+      setPlayerName('')
+      setPlayerNumber('')
+      setPosition('GK')
+      setEditPlayerId(null)
+      setError('')
+      
+      //refresh player list
+      await fetchPlayers()
+    } catch (error) {
+      console.error('Error adding player:', error)
+      setError('Could not add player. Check entered details')
+    }
+  }
+
+  //cancel and clear edit form
+  const cancelEdit = () => {
+    setEditPlayerId(null)
     setPlayerName('')
     setPlayerNumber('')
     setPosition('GK')
     setError('')
-
-    //refresh player list
-    fetchPlayers()
-  } catch (error) {
-    console.error('Error adding player:', error)
-    setError('Could not add player. Check entered details')
-  }
   }
 
 
@@ -70,16 +95,19 @@ function App(){
 
 
   return (
-    <div className="app-container">
+    <div className="app-header">
       <header>
         <h1>Football XI Builder</h1>
         <p>Please choose your starting XI</p>
       </header>
+      <main className = "main-content">
+
+      
 
       <section className="player-form-selection">
-        <h2>Add a player</h2>
+        <h2>{editPlayerId !== null ? 'Edit Player' : 'Add a player'}</h2>
 
-        <form onSubmit={addPlayer}>
+        <form onSubmit={savePlayer}>
 
           <input
             type = "text"
@@ -96,8 +124,8 @@ function App(){
             placeholder = "jersey number"
             value = {playerNumber}
             onChange = {(event) => setPlayerNumber(event.target.value)}
-            minLength="2"
-            maxLength="50"
+            min="1"
+            max="99"
             required
           />
 
@@ -108,8 +136,15 @@ function App(){
             <option value="FWD">Forward</option>
           </select>
           
-          <button type="submit">Add Player</button>
+          <button type="submit">
+            {editPlayerId !== null ? 'Update Player' : 'Add Player'}
+          </button>
 
+          {editPlayerId !== null && (
+            <button type="button" onClick={cancelEdit}>
+              Cancel
+            </button>
+          )}
         </form>
       </section>
 
@@ -137,9 +172,10 @@ function App(){
                   </p>
                 </div>
 
-                <button className="delete-button" onClick={() => deletePlayer(player.id)}
-
-                >
+                <button className="edit-button" onClick={() => loadEdit(player)}>
+                  Edit
+                </button>
+                <button className="edit-button" onClick={() => deletePlayer(player.id)}>
                   Delete
                 </button>
               </div>
@@ -147,8 +183,8 @@ function App(){
           </div>
         )}
       </section>
+      </main>
     </div>
-  )
-}
+  )}
 
 export default App
