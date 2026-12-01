@@ -102,89 +102,130 @@ function App(){
       </header>
       <main className = "main-content">
 
-      
-
-      <section className="player-form-selection">
-        <h2>{editPlayerId !== null ? 'Edit Player' : 'Add a player'}</h2>
-
-        <form onSubmit={savePlayer}>
-
-          <input
-            type = "text"
-            placeholder = "Player name"
-            value = {playerName}
-            onChange = {(event) => setPlayerName(event.target.value)}
-            minLength="2"
-            maxLength="50"
-            required
-          />
+      <section className="player-form-selection card shadow-sm">
+        <div className="card-body">
+          <h2>
+            {editPlayerId !== null ? 'Edit Player' : 'Add a player'}
+          </h2>
           
-          <input 
-            type = "number"
-            placeholder = "jersey number"
-            value = {playerNumber}
-            onChange = {(event) => setPlayerNumber(event.target.value)}
-            min="1"
-            max="99"
-            required
-          />
+          <form onSubmit={savePlayer}>
+            <div className="row g-3">
+              
+              <div className="col-md-5">
+              <label className="form-label">
+                Player name
+              </label>
+              <input
+                className="form-control"
+                type = "text"
+                placeholder = "Player name"
+                value = {playerName}
+                onChange = {(event) => setPlayerName(event.target.value)}
+                minLength="2"
+                maxLength="50"
+                required
+              />
+            </div>
 
-          <select value={position} onChange={(event) => setPosition(event.target.value)}>
-            <option value="GK">Goalkeeper</option>
-            <option value="DEF">Defender</option>
-            <option value="MID">Midfielder</option>
-            <option value="FWD">Forward</option>
-          </select>
-          
-          <button type="submit">
-            {editPlayerId !== null ? 'Update Player' : 'Add Player'}
-          </button>
+            <div className="col-md-2">
+              <label className="form-label">Jersey number</label>
+              <input 
+                className = "form-control"
+                type = "number"
+                placeholder = "Number"
+                value = {playerNumber}
+                onChange = {(event) => setPlayerNumber(event.target.value)}
+                min="1"
+                max="99"
+                required
+              />
+          </div>
 
-          {editPlayerId !== null && (
-            <button type="button" onClick={cancelEdit}>
-              Cancel
+          <div className="col-md-3">
+            <label className="form-label">Position</label>
+            <select 
+              className="form-select" 
+              value={position} 
+              onChange={(event) => setPosition(event.target.value)}
+            >
+              <option value="GK">Goalkeeper</option>
+              <option value="DEF">Defender</option>
+              <option value="MID">Midfielder</option>
+              <option value="FWD">Forward</option>
+            </select>
+          </div>
+
+          <div className="col-md-2 d-flex align-items-end">
+            <button className="btn btn-success w-100" type="submit">
+              {editPlayerId !== null ? 'Update Player' : 'Add Player'}
             </button>
-          )}
-        </form>
-      </section>
+          </div>
+        </div>
+        
 
-      {error && <p className="error-message">{error}</p>}
+
+        {editPlayerId !== null && (
+          <button 
+            className="btn btn-outline-secondary" 
+            type="button" 
+            onClick={cancelEdit}
+          >
+            Cancel
+          </button>
+        )}
+      </form>
+      </div>
+    </section>
+
+
+      {error && (
+        <div className="alert alert-danger" role="alert">
+          {error}
+        </div>
+      )}
 
       <section className="squad-section">
-        <h2>Your Squad ({players.length} players)</h2>
+        <h2 className="mb-4">Your Squad ({players.length} players)</h2>
 
-        {players.length === 0?(
+        {players.length === 0 ?(
           <p>No players added yet</p>
-        ):(
-          <div className="player-list">
+        ) : (
+
+          <div className="row g-3">
             {players.map((player) => (
-              <div className="player-card" key={player.id}>
-                <div className="player-number">
-                  {player.player_number}
-                </div>
+              <div className="col-md-6 col-lg-4" key={player.id}>
 
-                <div className="player-details">
-                  <h3>{player.player_name}</h3>
-                  <p>{player.position}</p>
-                  <p>
-                    {player.on_starting_xi ? 'Starting XI'
-                    : 'Substitute'}
-                  </p>
-                </div>
+                <div className="player-card h-100">
+                  <div className="player-number">
+                    {player.player_number}
+                  </div>
 
-                <button className="edit-button" onClick={() => loadEdit(player)}>
-                  Edit
-                </button>
-                <button className="edit-button" onClick={() => deletePlayer(player.id)}>
-                  Delete
-                </button>
+                  <div className="player-details">
+                    <h3>{player.player_name}</h3>
+                    <p>{player.position}</p>
+                    <p>
+                      {player.on_starting_xi ? 'Starting XI': 'Substitute'}
+                    </p>
+                  </div>
+
+                  <button className="btn btn-outline-primary btn-sm" onClick={() => loadEdit(player)}>
+                    Edit
+                  </button>
+
+                  <button className="btn btn-outline-primary btn-sm" onClick={() => deletePlayer(player.id)}>
+                    Delete
+                  </button>
+                </div>
               </div>
-            ))}
-          </div>
-        )}
-      </section>
+              ))}
+
+            </div>
+          )}
+
+        </section>
+
       </main>
     </div>
-  )}
-
+  )
+}
 export default App
