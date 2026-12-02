@@ -1,6 +1,7 @@
 import {useEffect, useState} from 'react'
 import axios from 'axios'
 import './App.css'
+import SquadList from './components/SquadList'
 
 function App(){
   const [players,setPlayers] = useState([])
@@ -95,8 +96,8 @@ function App(){
 
 
   return (
-    <div className="app-header">
-      <header>
+    <div>
+      <header className="app-header">
         <h1>Football XI Builder</h1>
         <p>Please choose your starting XI</p>
       </header>
@@ -184,46 +185,7 @@ function App(){
         </div>
       )}
 
-      <section className="squad-section">
-        <h2 className="mb-4">Your Squad ({players.length} players)</h2>
-
-        {players.length === 0 ?(
-          <p>No players added yet</p>
-        ) : (
-
-          <div className="row g-3">
-            {players.map((player) => (
-              <div className="col-md-6 col-lg-4" key={player.id}>
-
-                <div className="player-card h-100">
-                  <div className="player-number">
-                    {player.player_number}
-                  </div>
-
-                  <div className="player-details">
-                    <h3>{player.player_name}</h3>
-                    <p>{player.position}</p>
-                    <p>
-                      {player.on_starting_xi ? 'Starting XI': 'Substitute'}
-                    </p>
-                  </div>
-
-                  <button className="btn btn-outline-primary btn-sm" onClick={() => loadEdit(player)}>
-                    Edit
-                  </button>
-
-                  <button className="btn btn-outline-primary btn-sm" onClick={() => deletePlayer(player.id)}>
-                    Delete
-                  </button>
-                </div>
-              </div>
-              ))}
-
-            </div>
-          )}
-
-        </section>
-
+      <SquadList players={players} loadEdit={loadEdit} deletePlayer={deletePlayer} />
       </main>
     </div>
   )
