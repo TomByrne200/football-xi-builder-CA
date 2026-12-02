@@ -1,9 +1,26 @@
+import os
+from pathlib import Path
+from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-DATABASE_URL = "sqlite:///./tasks.db"
+PROJECT_ROOT = Path(__file__).resolve().parent.parent #loads env variables from root .env file
+load_dotenv(PROJECT_ROOT / ".env")
 
-engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
+
+DATABASE_PATH = Path(__file__).resolve().parent / "football_xi.db" #use env variable if available or use the existing SQLite db
+
+DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{DATABASE_PATH}")
+
+connect_args = (
+    {"check_same_thread": False}
+    if DATABASE_URL.startswith("sqlite")
+    else{
+
+    }
+)
+
+engine = create_engine(DATABASE_URL, connect_args= connect_args)
 
 SessionLocal = sessionmaker(
     autocommit = False,
