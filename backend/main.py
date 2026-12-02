@@ -12,8 +12,8 @@ Base.metadata.create_all(bind=engine)
 app = FastAPI(title = "Football XI Builder API")
 
 allowed_origins = os.getenv(
-    "CORS_origins",
-    "http://local:host5173, http://127.0.0.1:5173"
+    "CORS_ORIGINS",
+    "http://localhost:5173, http://127.0.0.1:5173"
 ).split(",")
 
 app.add_middleware(

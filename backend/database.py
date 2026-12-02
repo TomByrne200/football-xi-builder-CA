@@ -12,6 +12,9 @@ DATABASE_PATH = Path(__file__).resolve().parent / "football_xi.db" #use env vari
 
 DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{DATABASE_PATH}")
 
+DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql//", 1)
+
+
 connect_args = (
     {"check_same_thread": False}
     if DATABASE_URL.startswith("sqlite")
