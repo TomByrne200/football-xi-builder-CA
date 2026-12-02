@@ -2,6 +2,7 @@ import {useEffect, useState} from 'react'
 import axios from 'axios'
 import './App.css'
 import SquadList from './components/SquadList'
+import PlayerForm from './components/PlayerForm'
 
 function App(){
   const [players,setPlayers] = useState([])
@@ -103,89 +104,25 @@ function App(){
       </header>
       <main className = "main-content">
 
-      <section className="player-form-selection card shadow-sm">
-        <div className="card-body">
-          <h2>
-            {editPlayerId !== null ? 'Edit Player' : 'Add a player'}
-          </h2>
-          
-          <form onSubmit={savePlayer}>
-            <div className="row g-3">
-              
-              <div className="col-md-5">
-              <label className="form-label">
-                Player name
-              </label>
-              <input
-                className="form-control"
-                type = "text"
-                placeholder = "Player name"
-                value = {playerName}
-                onChange = {(event) => setPlayerName(event.target.value)}
-                minLength="2"
-                maxLength="50"
-                required
-              />
-            </div>
-
-            <div className="col-md-2">
-              <label className="form-label">Jersey number</label>
-              <input 
-                className = "form-control"
-                type = "number"
-                placeholder = "Number"
-                value = {playerNumber}
-                onChange = {(event) => setPlayerNumber(event.target.value)}
-                min="1"
-                max="99"
-                required
-              />
-          </div>
-
-          <div className="col-md-3">
-            <label className="form-label">Position</label>
-            <select 
-              className="form-select" 
-              value={position} 
-              onChange={(event) => setPosition(event.target.value)}
-            >
-              <option value="GK">Goalkeeper</option>
-              <option value="DEF">Defender</option>
-              <option value="MID">Midfielder</option>
-              <option value="FWD">Forward</option>
-            </select>
-          </div>
-
-          <div className="col-md-2 d-flex align-items-end">
-            <button className="btn btn-success w-100" type="submit">
-              {editPlayerId !== null ? 'Update Player' : 'Add Player'}
-            </button>
-          </div>
-        </div>
+        <PlayerForm
+          editPlayerId={editPlayerId}
+          playerName={playerName}
+          setPlayerName={setPlayerName}
+          playerNumber={playerNumber}
+          setPlayerNumber={setPlayerNumber}
+          position={position}
+          setPosition={setPosition}
+          savePlayer={savePlayer}
+          cancelEdit={cancelEdit}
+        />
         
-
-
-        {editPlayerId !== null && (
-          <button 
-            className="btn btn-outline-secondary" 
-            type="button" 
-            onClick={cancelEdit}
-          >
-            Cancel
-          </button>
+        {error && (
+          <div className="alert alert-danger" role="alert">
+            {error}
+          </div>
         )}
-      </form>
-      </div>
-    </section>
-
-
-      {error && (
-        <div className="alert alert-danger" role="alert">
-          {error}
-        </div>
-      )}
-
-      <SquadList players={players} loadEdit={loadEdit} deletePlayer={deletePlayer} />
+        
+        <SquadList players={players} loadEdit={loadEdit} deletePlayer={deletePlayer} />
       </main>
     </div>
   )
