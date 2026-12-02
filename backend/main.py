@@ -1,5 +1,6 @@
 import os
 from fastapi import FastAPI, Depends, HTTPException
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -32,6 +33,24 @@ def get_db():
     finally:
         db.close()
 
+#reject player using jersey number another player has
+def check_number_vacancy(db: Session, player_number: int, exclude_player_id: int | None = None):
+    query = db.query(models.Player). filter(models.Player_number == player_number)
+
+    if exclude_player_id is not None:
+        query = query.filter(models.Player.id != exlude_player_id) #player keeps number in editing
+
+    if query.first() is not None:
+        raise HTTPException(status_code=400, detail=f"Number {player_number} is already taken")
+
+def commit_or_error (db: Session, player_number: int): #commits change to db unless the unique rule on player_number is caught
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=f"Number {player_number} is already taken")
+
+
 @app.get("/")
 def read_root():
     return{"message": "Football XI Builder API is working!"}
@@ -46,7 +65,7 @@ def create_player(player: schemas.PlayerCreate, db: Session = Depends(get_db)):
     )
 
     db.add(db_player)
-    db.commit()
+    commit_or_error(db, player.player_number)
     db.refresh(db_player)
 
     return db_player
@@ -73,6 +92,7 @@ def update_player(player_id: int, updated_player: schemas.PlayerCreate, db: Sess
     if player is None:
         raise HTTPException(status_code=404, detail="Player not found")
 
+    check_number_vacancy(db, updated_player.player, exclude_player_id=player_id)
     player.player_name = updated_player.player_name
     player.player_number = updated_player.player_number
     player.position = updated_player.position
@@ -82,7 +102,7 @@ def update_player(player_id: int, updated_player: schemas.PlayerCreate, db: Sess
 
     return player
 
-@app.delete("/players/{player_id}")
+@app.delete("/players/{player_id}") 
 def delete_player(player_id: int, db: Session = Depends(get_db)):
     player = db.query(models.Player).filter(models.Player.id == player_id).first()
 

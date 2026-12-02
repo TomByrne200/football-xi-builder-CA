@@ -7,6 +7,6 @@ class Player(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     player_name = Column(String, nullable= False)
-    player_number = Column(Integer, nullable = False)
-    position = Column(String, nullable = False)
-    on_starting_xi = Column(Boolean, default=False)
+    player_number = Column(Integer, nullable = False, unique = True) # all players wear different number, cant have same number
+    position = Column(String, nullable = False) 
+    on_starting_xi = Column(Boolean, default=False) #start as sub

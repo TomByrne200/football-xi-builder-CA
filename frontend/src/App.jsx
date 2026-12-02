@@ -70,7 +70,8 @@ function App(){
       await fetchPlayers()
     } catch (error) {
       console.error('Error adding player:', error)
-      setError('Could not add player. Check entered details')
+      const detail = error.response?.data?.detail
+      setError(typeof detail === 'string' ? detail: 'could not add player. check details')
     }
   }
 
