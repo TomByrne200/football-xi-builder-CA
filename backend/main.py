@@ -3,6 +3,7 @@ from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from fastapi.middleware.cors import CORSMiddleware
+from formations import FORMATIONS, validate_lineup
 
 from database import Base, engine, SessionLocal
 import models
@@ -115,13 +116,34 @@ def set_starting_xi(player_id: int, update: schemas.StartingXIUpdate, db: Sessio
     if update.on_starting_xi and not player.on_starting_xi:
         starters = db.query(models.Player).filter(models.Player.on_starting_xi == True).count() # start or bench player
         if starters >= MAX_STARTERS:
-            raise HTTPException(status_code=400, detail="Max starters reached. Remove player(s)") # checks whether there are too many players added to the XI 
+            raise HTTPException(status_code=400, detail="Max starters reached") # checks whether there are too many players added to the XI 
     
     player.on_starting_xi = update.on_starting_xi
     db.commit()
     db.refresh(player)
 
     return player
+
+@app.get("/formations")
+def get_formations():
+    return FORMATIONS
+
+@app.post("/lineup/validate", response_model = schemas.ValidateLineupRes)
+def validate_starting_xi(request: schemas.ValidateLineupReq, db: Session = Depends(get_db)):
+    starters = db.query(models.Player).filter(models.Player.on_starting_xi == True).all()
+    positions = [player.position for player in starters]
+
+    try:
+        errors = validate_lineup(request.formation, positions)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    
+    return{
+        "formation": request.formation,
+        "valid": len(errors) == 0,
+        "errors":errors
+    }
+
 
 @app.delete("/players/{player_id}") 
 def delete_player(player_id: int, db: Session = Depends(get_db)):

@@ -27,3 +27,11 @@ class Player(PlayerBase): # add info to player
 class StartingXIUpdate(BaseModel): #boddy for moving a player to the XI or taking them out
     on_starting_xi: bool
 
+class ValidateLineupReq(BaseModel): #body sent by frontend to check validation
+    formation: str
+
+class ValidateLineupRes(BaseModel): # the result of the validation check
+    formation: str
+    valid: bool
+    errors: list[str]
+
