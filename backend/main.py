@@ -35,10 +35,10 @@ def get_db():
 
 #reject player using jersey number another player has
 def check_number_vacancy(db: Session, player_number: int, exclude_player_id: int | None = None):
-    query = db.query(models.Player). filter(models.Player_number == player_number)
+    query = db.query(models.Player).filter(models.Player.player_number == player_number)
 
     if exclude_player_id is not None:
-        query = query.filter(models.Player.id != exlude_player_id) #player keeps number in editing
+        query = query.filter(models.Player.id != exclude_player_id) #player keeps number in editing
 
     if query.first() is not None:
         raise HTTPException(status_code=400, detail=f"Number {player_number} is already taken")
@@ -57,6 +57,7 @@ def read_root():
 
 @app.post("/players", response_model=schemas.Player)
 def create_player(player: schemas.PlayerCreate, db: Session = Depends(get_db)):
+    check_number_vacancy(db, player.player_number)
     db_player = models.Player(
         player_name = player.player_name,
         player_number = player.player_number,
@@ -92,12 +93,12 @@ def update_player(player_id: int, updated_player: schemas.PlayerCreate, db: Sess
     if player is None:
         raise HTTPException(status_code=404, detail="Player not found")
 
-    check_number_vacancy(db, updated_player.player, exclude_player_id=player_id)
+    check_number_vacancy(db, updated_player.player_number, exclude_player_id=player_id)
     player.player_name = updated_player.player_name
     player.player_number = updated_player.player_number
     player.position = updated_player.position
 
-    db.commit()
+    commit_or_error(db, updated_player.player_number)
     db.refresh(player)
 
     return player
