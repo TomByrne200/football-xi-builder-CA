@@ -1,7 +1,7 @@
 from pydantic import BaseModel, Field, ConfigDict, field_validator
 from typing import Literal
 
-class PlayerBase(BaseModel):
+class PlayerBase(BaseModel):   # body for adding player
     player_name: str = Field(min_length = 2, max_length = 50)
     player_number: int = Field(ge = 1, le=99)
     position: Literal["GK", "DEF", "MID", "FWD"]
@@ -15,11 +15,15 @@ class PlayerBase(BaseModel):
                 raise ValueError("field cannot be empty")
         return value
 
-class PlayerCreate(PlayerBase):
+class PlayerCreate(PlayerBase): #adding player model to the db
     pass
 
 
-class Player(PlayerBase):
+class Player(PlayerBase): # add info to player
     id: int
     on_starting_xi: bool
     model_config = ConfigDict(from_attributes=True)
+
+class StartingXIUpdate(BaseModel): #boddy for moving a player to the XI or taking them out
+    on_starting_xi: bool
+

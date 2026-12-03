@@ -103,6 +103,26 @@ def update_player(player_id: int, updated_player: schemas.PlayerCreate, db: Sess
 
     return player
 
+MAX_STARTERS = 11
+
+@app.patch("/players/{player_id}/starting-xi", response_model = schemas.Player) #modifying the status of the player on_starting_xi
+def set_starting_xi(player_id: int, update: schemas.StartingXIUpdate, db: Session = Depends(get_db)):
+    player = db.query(models.Player).filter(models.Player.id == player_id).first()
+
+    if player is None:
+        raise HTTPException(status_code=404, detail="Player not found")
+
+    if update.on_starting_xi and not player.on_starting_xi:
+        starters = db.query(models.Player).filter(models.Player.on_starting_xi == True).count() # start or bench player
+        if starters >= MAX_STARTERS:
+            raise HTTPException(status_code=400, detail="Max starters reached. Remove player(s)") # checks whether there are too many players added to the XI 
+    
+    player.on_starting_xi = update.on_starting_xi
+    db.commit()
+    db.refresh(player)
+
+    return player
+
 @app.delete("/players/{player_id}") 
 def delete_player(player_id: int, db: Session = Depends(get_db)):
     player = db.query(models.Player).filter(models.Player.id == player_id).first()
