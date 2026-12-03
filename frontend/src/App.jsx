@@ -96,6 +96,20 @@ function App(){
     }
   }
 
+  //move player to starting XI
+  const toggleStartingXI = async (player) => {
+    try{
+      await axios.patch(`${API_URL}/players/${player.id}/starting-xi`, {
+        on_starting_xi: !player.on_starting_xi //move starter to the banch or vice versa
+      })
+      await fetchPlayers()
+    } catch (error){
+      console.error('Error updating starting XI:', error)
+      const detail = error.response?.data?.detail
+      setError(typeof detail === 'string' ? detail : 'Could not update the starting XI')
+    }
+  }
+
 
   return (
     <div>
@@ -123,7 +137,11 @@ function App(){
           </div>
         )}
         
-        <SquadList players={players} loadEdit={loadEdit} deletePlayer={deletePlayer} />
+        <SquadList 
+          players={players} 
+          loadEdit={loadEdit} 
+          deletePlayer={deletePlayer}
+          toggleStartingXI={toggleStartingXI} />
       </main>
     </div>
   )

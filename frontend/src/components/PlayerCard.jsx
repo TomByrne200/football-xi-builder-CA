@@ -1,6 +1,6 @@
 import {useState} from 'react'
 
-function PlayerCard ({player, loadEdit, deletePlayer}) { //one player from the squad list
+function PlayerCard ({player, loadEdit, deletePlayer, toggleStartingXI}) { //one player from the squad list
     const [confirmDelete, setConfirmDelete] = useState(false) //confirm delete state while prompt is showing 
     return(
         <div className="player-card h-100">
@@ -24,7 +24,10 @@ function PlayerCard ({player, loadEdit, deletePlayer}) { //one player from the s
                     </div>
                 </div>
             ) : (
-                <div className="d-flex gap-1">
+                <div className="d-flex flex-wrap gap-1">
+                    <button className={player.on_starting_xi ? 'btn btn-outline-secondary btn-sm' : 'btn btn-success btn-sm'} onClick={() => toggleStartingXI(player)}>
+                        {player.on_starting_xi ? 'Sub' : 'Starter'}
+                    </button>
                     <button className="btn btn-outline-primary btn-sm" onClick={() => loadEdit(player)}>Edit</button>
                     <button className="btn btn-outline-danger btn-sm" onClick={() => setConfirmDelete(player.id)}>Delete</button>
                 </div>
