@@ -3,6 +3,8 @@ import axios from 'axios'
 import './App.css'
 import SquadList from './components/SquadList'
 import PlayerForm from './components/PlayerForm'
+import FormSelector from './components/FormationSelector'
+import FormationSelector from './components/FormationSelector'
 
 function App(){
   const [players,setPlayers] = useState([])
@@ -11,6 +13,9 @@ function App(){
   const [position, setPosition] = useState('GK') //GK is default position 
   const [error, setError] = useState('')
   const [editPlayerId, setEditPlayerId] = useState(null)
+  const [formations, setFormations] = useState({}) //loaded from GET /formations)
+  const [formation, setFormation] = useState('4-3-3')
+  const [validationRes, setValidationRes] = useState(null) //result from POST /lineup/ validate
 
   const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
 
@@ -110,6 +115,31 @@ function App(){
     }
   }
 
+  const fetchFormations = async () => { //load formations from the backend
+    try{
+      const response = await axios.get(`${API_URL}/formations`)
+      setFormations(response.data)
+    } catch (error){
+      console.error('Error getting formations:' ,error)
+    }
+  }
+
+  const validateLineup = async () => {
+    try{
+      const response = await axios.post(`${API_URL}/lineup/validate`, {formation: formation })
+      setValidationRes(response.data)
+    } catch(error){
+      console.error('Error validating lineup:', error)
+      setValidationRes(null)
+
+    }
+  }
+  useEffect(() => {fetchFormations()}, []) // load formations once only 
+  useEffect(() => {validateLineup()}, [players, formation]) // check lineup if a change is made
+
+  const starters = players.filter((player) => player.on_starting_xi)
+
+
 
   return (
     <div>
@@ -136,6 +166,14 @@ function App(){
             {error}
           </div>
         )}
+
+        <FormationSelector
+          formation = {formation}
+          formations = {formations}
+          setFormation = {setFormation}
+          starters = {starters}
+          validationRes={validationRes}
+        />
         
         <SquadList 
           players={players} 
