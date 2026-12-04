@@ -9,3 +9,69 @@ def test_get_players_empty(client):
     response = client.get("/players")
     assert response.status_code == 200
     assert response.json() == [] #each test uses wiped test db, not real db
+
+
+
+def create_player(client, name = "John Player", number=10, position="MID"): #creates test player through API and returns json response
+    return client.post("/players", json = {
+        "player_name": name,
+        "player_number": number,
+        "position": position
+    })
+
+#CRUD tests
+
+def test_create_player(client): #POST test
+    response = create_player(client, name="Tom Byrne", number=6, position = "DEF")
+    assert response.status_code == 200
+    player_data = response.json()
+    assert player_data ["player_name"] == "Tom Byrne"
+    assert player_data ["player_number"] == 6
+    assert player_data ["position"] == "DEF"
+    assert player_data ["on_starting_xi"] == False 
+
+def test_delete_player(client): #DELETE test
+    player_id = create_player(client).json()["id"]
+    response = client.delete(f"/players/{player_id}")
+    assert response.status_code == 200
+    assert client.get(f"/players/{player_id}").status_code == 404 #check if deleted
+
+def test_update_player(client): # UPDATE test
+    player_id = create_player(client).json()["id"]
+    response = client.put(f"/players/{player_id}", json={
+        "player_name": "update player test name",
+        "player_number": 22,
+        "position": "DEF"
+    })
+    assert response.status_code == 200
+    assert response.json()["player_name"] == "update player test name"
+    assert response.json()["position"] == "DEF"
+
+def test_get_player(client): #GET test
+    player_id = create_player(client).json()["id"]
+    response = client.get(f"/players/{player_id}")
+    assert response.status_code == 200
+    assert response.json()["id"] == player_id
+
+def test_missing_player(client): # missing player test
+    response = client.get("/players/420")
+    assert response.status_code == 404
+
+
+def test_duplicate_number(client): #duplicate number test
+    create_player(client, name = "OG player", number=7)
+    response = create_player(client, name = "NEW player", number=7 )
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Number 7 is already taken"
+
+
+def test_blank_name(client): #blank player name test
+    response = create_player(client, name=" ")
+    assert response.status_code == 422
+
+def test_invalid_position(client): #invalid position test
+    response = create_player(client, position="GAFFER")
+    assert response.status_code == 422
+
+
+
