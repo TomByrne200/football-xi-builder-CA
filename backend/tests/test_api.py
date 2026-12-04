@@ -11,13 +11,25 @@ def test_get_players_empty(client):
     assert response.json() == [] #each test uses wiped test db, not real db
 
 
-
+#helpers
 def create_player(client, name = "John Player", number=10, position="MID"): #creates test player through API and returns json response
     return client.post("/players", json = {
         "player_name": name,
         "player_number": number,
         "position": position
     })
+
+def start_player(client, player_id, start=True): #move player into starting XI
+    return client.patch(f"/players/{player_id}/starting-xi", json={"on_starting_xi": start})
+
+def build_starting_xi(client, GK, DEF, MID, FWD):
+    positions  = ["GK"] * GK + ["DEF"] * DEF + ["MID"] * MID + ["FWD"] * FWD
+    player_ids =[]
+    for number, position in enumerate(positions, start=1): #add jersey numbers starting from 1 prevents duplicate number and unique number 
+        player_id = create_player(client, name=f"Player {number}", number=number, position=position).json()["id"]
+        start_player(client, player_id)
+        player_ids.append(player_id)
+    return player_ids
 
 #CRUD tests
 
@@ -72,6 +84,45 @@ def test_blank_name(client): #blank player name test
 def test_invalid_position(client): #invalid position test
     response = create_player(client, position="GAFFER")
     assert response.status_code == 422
+
+
+#starting XI tests
+def test_start_player(client):
+    player_id = create_player(client).json()["id"]
+    response = start_player(client, player_id)
+    assert response.status_code ==200
+    assert response.json()["on_starting_xi"] == True
+
+def test_sub_player(client):
+    player_id = create_player(client).json()["id"]
+    response = start_player(client, player_id, start=False)
+    assert response.json()["on_starting_xi"] == False
+
+def test_start_missing_player(client):
+    response = start_player(client, 420)
+    assert response.status_code ==404
+
+def test_12th_man(client):#adds 12th man to starting xi
+    build_starting_xi(client, 1,4,3,3)#11 starters
+    twelfth_man_id = create_player(client, name="Twelfth man", number=12).json()["id"]
+    response = start_player(client, twelfth_man_id)
+    assert response.status_code == 400
+
+#functional tests
+def test_valid_433_lineup(client):
+    build_starting_xi(client, 1, 4,3,3)
+    response = client.post("/lineup/validate", json={"formation": "4-3-3"})
+    assert response.json()["valid"] == True
+    assert response.json()["errors"] == []
+
+def test_suggest_433_to_442(client):
+    build_starting_xi(client, 1, 4,3,3)
+    response = client.post("/lineup/validate", json={"formation": "4-4-2"})
+    assert response.json()["valid"] == False
+    assert "switch formation to 4-3-3" in response.json()["errors"][0]
+
+
+
 
 
 
