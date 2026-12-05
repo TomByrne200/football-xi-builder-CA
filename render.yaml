@@ -16,4 +16,12 @@ services: #FastAPI backend
           property: connectionString
       - key: CORS_ORIGINS #frontend URL
         sync: false
+
+databases: #Postgresql db
+  - name: football-xi-db
+    plan: free
+    databaseName: football_xi
+    user: football_xi_user
+
+
   
